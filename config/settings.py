@@ -126,5 +126,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
-TELEGRAM_BOT_TOKEN = '7946153015:AAEJDIQbebbmttfX1jcU2wExHJ-pdUWU7VM'
+TELEGRAM_BOT_TOKEN = ''
 TELEGRAM_CHAT_ID = 8558634705

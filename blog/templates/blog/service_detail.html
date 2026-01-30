@@ -1,0 +1,26 @@
+
+
+
+
+
+
+
+
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ product.name }}</h1>
+{% if product.image %}
+    <img src="{{ product.image.url }}" width="300">
+{% endif %}
+<p>{{ product.description }}</p>
+<p><strong>Цена: {{ product.price }} ₽</strong></p>
+<hr>
+
+<h3>Записаться на услугу</h3>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Добавить в корзину</button>
+</form>
+{% endblock %}

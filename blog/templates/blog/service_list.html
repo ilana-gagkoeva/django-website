@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Каталог услуг</h1>
+<form method="get" action="{% url 'blog:service_list' %}">
+    <input type="text" 
+    name="search" 
+    placeholder="Введите название услуги..."
+    value="{{request.GET.search|default:''}}">
+    <select name="category">
+        <option value="">Все категории</option>
+        
+        {% for value, label in categories %}
+        <!-- 1801 -->
+         <option value="{{ value }}"
+    {% if value == selected_category %}selected{% endif %}>
+    {{ label }}
+</option>
+<!-- 
+            <option value="{{value}}">
+                {{label}}
+            </option> -->
+        {% endfor %}
+    </select>
+    <button type="submit">Найти</button>
+    <a href="{% url 'blog:service_list' %}">Сбросить</a>
+</form>
+{% if request.GET.category %}
+    <p>Услуги из категории: {{request.GET.category}}</p>
+{% endif %}
+
+{% if request.GET.search %}
+    <p>Показаны услуги по запросу: {{request.GET.search}}
+        Найдено {{ products|length }} услуг
+    </p>
+
+{% endif %}
+<!-- 1801 -->
+{% for product in products %}
+    <div>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.description|truncatewords:20 }}</p>
+        <p><strong>{{ product.price }} ₽</strong></p>
+
+        {% if product.image %}
+            <img src="{{ product.image.url }}" width="200">
+        {% endif %}
+
+        <a href="{% url 'blog:service_detail' product.id %}">Подробнее</a>
+    </div>
+{% empty %}
+    <p>Услуги не найдены</p>
+{% endfor %}
+
+{% endblock %}
+

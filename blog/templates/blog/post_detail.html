@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<a href="{% url 'blog:post_list' %}">Назад к постам</a>
+<div class="post-detail">
+    <h1 class="post-detail__h1">{{post.title}}</h1>
+    {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" style="max-width: 300px;">
+            {% endif %}
+    <p class="post-detail__text">
+        {{post.body|linebreaks}}
+    </p>
+
+     <p><strong>Автор:</strong> {{ post.author.username }}</p>
+    <p><strong>Дата:</strong> {{ post.created|date:"d.m.Y H:i" }}</p>
+</div>
+{% if user.is_authenticated %}
+<p>Понравился пост? Поставь лайк 👇</p>
+<!-- новое 09 01 -->
+ <!--  -->
+ <!-- <form action="{% url 'blog:like_post' post.slug %}" id="like-post-form" data-url="{% url 'blog:like_post' post.slug %}">
+        {% csrf_token %}
+        <button type="submit">
+            ❤️ 
+            <span>{{post.likes.count}}</span>
+        </button>
+</form>  -->
+<!-- Измените этот блок: -->
+<form action="{% url 'blog:like_post' post.slug %}" id="like-post-form" data-url="{% url 'blog:like_post' post.slug %}">
+    {% csrf_token %}
+    <button type="submit">
+        ❤️ 
+        <span id="post-likes-count">{{post.likes.count}}</span>  <!-- Добавили id -->
+    </button>
+</form>
+<h3>Комментарии: {{post.comments.count}}</h3>
+
+<!-- Бонус: Добавить возможность лайкать комментарии -->
+<form method="post">
+    {% csrf_token %}
+    <textarea name="body" placeholder="Введите свой комментарий...">
+    </textarea>
+    <button type="submit">Отправить</button>
+</form>
+{% else %}
+<p>Войдите, чтобы ставить лайки и оставлять комментарии</p>
+{% endif %}
+{% for comment in post.comments.all %}
+{% if comment.active %}
+<div class="comment">
+    <!-- Видны фото профиля -->
+     {% if comment.author.profile.avatar %}
+        <img src="{{comment.author.profile.avatar.url}}" alt="avatar" width="40">
+     {% endif%}
+    <!--  Добавиь возможность изменить удалить свой комментарий 
+     и модерация , не сразу публикация, а модерировать и одобрять -->
+<h4>{{comment.author.username}}</h4>
+<p>{{comment.created}}</p>
+<p>{{comment.body|linebreaks}}</p>
+
+{% if user.is_authenticated and user != comment.author %}
+    <!-- <form action="{% url 'blog:like_comment' comment.id %}" method="post"> -->
+        <!-- <form class="like-comment-form" data-url="{% url 'blog:like_comment' comment.id %}">
+        {% csrf_token %}
+        <button type="submit">
+            ❤️ {{ comment.likes.count }}
+        </button>
+    </form> -->
+    <!-- новое 09 01 -->
+
+<form class="like-comment-form" data-url="{% url 'blog:like_comment' comment.id %}">
+    {% csrf_token %}
+    <button type="submit">
+        ❤️ <span class="comment-likes">{{ comment.likes.count }}</span>
+    </button>
+</form>
+
+    {% endif %}
+
+{% if user == comment.author %}
+    <a href="{% url 'blog:delete_comment' comment.id %}" onclick="return confirm('Удалить комментарий?')">
+        Удалить</a>
+{% endif %}
+
+</div>
+{% endif %}
+{% empty %}
+<p>Пока нет комментариев. Будь первым!</p>
+{% endfor %}
+
+<script>
+    
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('like-post-form')
+        // 2 способ
+        // const form = document.querySelector('#like-post-form')
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault() 
+                const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value
+                fetch(form.dataset.url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest' 
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok')
+                    }
+                    return response.json()
+                })
+                .then(data => {
+                    const likesCount = document.getElementById("post-likes-count")
+                    if (likesCount) {
+                        likesCount.textContent = data.likes_count; 
+                    }
+                    const button = form.querySelector('button')
+                    if (data.liked) {
+                        button.style.color = 'red'
+                    }
+                    else {
+                        button.style.color = 'gray'
+                    }
+                })
+                .catch(error => {
+                    console.log('Error:', error)
+                    form.submit()
+                })
+            })
+        }
+    document.querySelectorAll('.like-comment-form').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            fetch(form.dataset.url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': form.querySelector('[name="csrfmiddlewaretoken"]').value,
+                    'X-Requested-With': 'XMLHttpRequest' 
+                }
+            }).then(res=>res.json())
+            .then(data => {
+                form.querySelector('.comment-likes').textContent = data.likes_count
+            })
+        })
+    })
+    
+    })
+</script>
+
+
+
+
+
+
+
+
+
+<!-- новое 09 01 -->
+<!-- <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ❤️ ЛАЙК ПОСТА
+    const postForm = document.getElementById('like-post-form');
+    if (postForm) {
+        postForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            fetch(postForm.dataset.url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': postForm.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('post-likes-count').textContent = data.likes_count;
+            });
+        });
+    }
+
+    // ❤️ ЛАЙК КОММЕНТАРИЯ
+    document.querySelectorAll('.like-comment-form').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            fetch(form.dataset.url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                form.querySelector('.comment-likes').textContent = data.likes_count;
+            });
+        });
+    });
+
+});
+</script> -->
+
+
+{% endblock %}

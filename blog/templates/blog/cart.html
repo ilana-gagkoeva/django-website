@@ -1,0 +1,24 @@
+
+
+
+
+
+
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Корзина услуг</h1>
+{% for item in items %}
+    <div>
+        <h3>{{ item.product.name }}</h3>
+        <p>Дата: {{ item.booking_date }}</p>
+        <p>Количество: {{ item.quantity }}</p>
+        <p>Цена: {{ item.total_price }} ₽</p>
+    </div>
+    <hr>
+{% empty %}
+    <p>Корзина пуста</p>
+{% endfor %}
+<h3>Итого: {{ total }} ₽</h3>
+ <a href="{% url 'blog:create_order' %}">Оформить заказ</a>
+{% endblock %}

@@ -126,6 +126,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+<<<<<<< HEAD
 TELEGRAM_BOT_TOKEN = '7946153015:AAEJDIQbebbmttfX1jcU2wExHJ-pdUWU7VM'
 TELEGRAM_CHAT_ID = 8558634705
 
@@ -143,3 +144,7 @@ CKEDITOR_CONFIGS = {
         'contentsCss': ['/static/blog/css/style.css'],  # Кастомные стили
     }
 }
+=======
+TELEGRAM_BOT_TOKEN = ''
+TELEGRAM_CHAT_ID = 8558634705
+>>>>>>> 10de143efb88def9a2531d3655f46f4ab2b3ead2

@@ -1,10 +1,18 @@
+<!-- 1  -->
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- TODO: подгрузить файлы из папки static -->
-    <title>Мой блог</title>
+    <!-- 2 шаг -->
+     <!-- relationship -->
+<link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
+{% block seo %}
+<meta name="description" content="Блог о разработке, Django и веб-программировании">
+<meta name="keywords" content="django, блог, программирование, python, владикавказ">
+{% endblock %}
+     <title>Мой блог</title>
 </head>
 <body>
     <header>
@@ -18,7 +26,13 @@
                     <a href="{% url 'blog:edit_profile' %}">Личный кабинет</a>
 
                     <a href="{% url 'blog:service_list' %}">Услуги</a>
-                    
+                        <a href="{% url 'blog:cart' %}">
+        Корзина
+        {% if cart_items_count %}
+            ({{ cart_items_count }})
+        {% endif %}
+    </a>
+
                     <form method="post" action="{% url 'logout' %}">
                         {% csrf_token %}
 
@@ -34,12 +48,6 @@
 
 
 
-    <a href="{% url 'blog:cart' %}">
-        Корзина
-        {% if cart_items_count %}
-            ({{ cart_items_count }})
-        {% endif %}
-    </a>
 
 
                     <!-- Если не вошел в аккаунт -->

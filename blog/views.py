@@ -18,7 +18,12 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages 
 # модуль для вывода сообщений пользователю
 from django.db.models import Q
-
+# новое
+from django.core.paginator import Paginator
+from django.utils.text import slugify  # Добавь этот импорт в начале файла
+import transliterate  # Нужно установить библиотеку
+# pip install transliterate
+# к услугам добавить пагинация
 def post_list(request):
     posts = Post.objects.filter(published=True)
     #получаем из базы все посты, которые опубликованы
@@ -26,13 +31,22 @@ def post_list(request):
     #третий аргумент - словарь, где хранятся данные доступные в HTML
     query = request.GET.get('q')
     # query = query.lower()
+    # http://127.0.0.1:8000/?page=1
     # Поправить поиск с учетом регистра
     if query:
         posts = posts.filter(
             Q(title__icontains=query) | 
             Q(body__icontains=query)
         )
-    return render(request, 'blog/post_list.html', {'posts': posts, 'query': query})
+    # новое
+    paginator = Paginator(posts, 2)  # ← 2 поста на страницу
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'blog/post_list.html', {
+        'posts': page_obj,   # ← ВАЖНО
+        'query': query,
+        'page_obj': page_obj,
+    })
 # Create your views here.
 def post_detail(request, slug):
     post = get_object_or_404(Post, slug=slug, published=True)
@@ -167,13 +181,35 @@ def create_post(request):
         if form.is_valid():
             post = form.save(commit=False)
             post.author = request.user
-            post.slug = post.title.replace(' ', '-').lower()
+            # ИСПРАВЛЕННЫЙ КОД ДЛЯ СЛАГА:
+            # 1. Берем заголовок
+            title = post.title
+            # 2. Переводим русские буквы в английские
+            try:
+                # Пробуем транслитерировать (если установлена библиотека)
+                # title_translit = transliterate.translit(title, reversed=True)
+                title_translit = transliterate.translit(title, reversed=True)
+            except:
+                # Если библиотеки нет или ошибка - используем заголовок как есть
+                title_translit = title
+            # 3. Создаем слаг
+            # slugify автоматически: 
+            # - переводит в нижний регистр
+            # - заменяет пробелы на дефисы
+            # - удаляет спецсимволы
+            # - обрезает длину
+            post.slug = slugify(title_translit)
+            original_slug = post.slug
+            counter = 1
+            while Post.objects.filter(slug=post.slug).exists():
+                post.slug = f"{original_slug}-{counter}"
+                counter += 1
             post.save()
-        return redirect('blog:dashboard')
+            return redirect('blog:dashboard')
+        # TODO: выравнивание текста по левому краю, центру и правому
     else:
         form = PostCreateForm()
     return render(request, 'blog/create_post.html', {'form':form})
-
 
 from .models import Order, CartItem, Product
 def service_list(request):

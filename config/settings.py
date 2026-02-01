@@ -128,3 +128,18 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_URL = 'static/'
 TELEGRAM_BOT_TOKEN = '7946153015:AAEJDIQbebbmttfX1jcU2wExHJ-pdUWU7VM'
 TELEGRAM_CHAT_ID = 8558634705
+
+CKEDITOR_CONFIGS = {
+    'default': {
+        # 'width': '100%',
+        # 'height': 400,
+        # 'filebrowserUploadUrl': '/ckeditor/upload/',
+        # 'extraPlugins': ','.join(['image2']),  # Используем image2 вместо image
+        # 'removeDialogTabs': 'image:advanced;image:Link',
+        # 'image2_alignClasses': ['image-left', 'image-center', 'image-right'],
+        # 'image2_disableResizer': True,
+        # 'image2_prefillDimensions': False,
+        # 'image2_maxSize': {'width': 800, 'height': 800},  # Максимальные размеры
+        'contentsCss': ['/static/blog/css/style.css'],  # Кастомные стили
+    }
+}

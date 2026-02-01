@@ -8,9 +8,12 @@
                 <img src="{{ post.image.url }}" alt="{{ post.title }}" style="max-width: 300px;">
             {% endif %}
     <p class="post-detail__text">
-        {{post.body|linebreaks}}
+        <!-- было -->
+        <!-- {{post.body|linebreaks}} -->
+         <!-- надо -->
+            {{ post.body|safe|linebreaks }}
     </p>
-
+<!-- TODO: добавить редактирование постов -->
      <p><strong>Автор:</strong> {{ post.author.username }}</p>
     <p><strong>Дата:</strong> {{ post.created|date:"d.m.Y H:i" }}</p>
 </div>

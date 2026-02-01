@@ -1,4 +1,13 @@
 {% extends 'base.html' %}
+{% block seo %}
+<meta name="title" content="Название компании - Посты">
+<meta name="description" content="Личный блог о Django, Python и веб-разработке. Статьи, заметки и практические примеры.">
+<meta name="keywords" content="django, python, блог, веб-разработка">
+<meta property="og:title" content="Веб-студия Mates | Разработка сайтов во Владикавказе под ключ">
+<meta property="og:description" content="Веб-студия Mates | Разработка сайтов во Владикавказе под ключ">
+<meta property="og:image" content="https://mates-web.ru/images/logo.png">
+<!-- open graph -->
+{% endblock %}
 {% block content %}
 
 <h1>Все посты блога</h1>
@@ -19,13 +28,49 @@
             <p><strong>Автор:</strong> {{ post.author.username }}</p>
             <p><strong>Дата:</strong> {{ post.created|date:"d.m.Y H:i" }}</p>
             
-            <p>{{ post.body|truncatewords:30 }}</p>
-            
-            <a href="{% url 'blog:post_detail' post.slug %}">Читать далее</a>
+            <!-- 
+            было
+            <p>{{ post.body|truncatewords:30 }}</p> -->
+            <!-- надо -->
+  {{ post.body|safe|truncatewords:30 }}
+ 
+  <a href="{% url 'blog:post_detail' post.slug %}">Читать далее</a>
         </div>
     {% endfor %}
 {% else %}
     <p>Нет постов</p>
 {% endif %}
 
+
+{% if page_obj.has_other_pages %}
+<nav class="pagination">
+<!-- Это Django Template Language (DTL) — шаблонный язык Django. -->
+    {# Предыдущая страница #}
+    {% if page_obj.has_previous %}
+    <!-- http://127.0.0.1:8000/?page=1 -->
+     <!-- http://127.0.0.1:8000/?q=Привет -->
+      <!-- TODO: если постов много то отображать не все страницы
+       а ставить между ними ... и номер последней как
+        на других сайтах -->
+<a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">
+    ← Назад
+</a>
+    {% endif %}
+    <!-- for i in range(1,10) -->
+    {% for page in page_obj.paginator.page_range %}
+        {% if page == page_obj.number %}
+            <span class="current">{{ page }}</span>
+        {% else %}
+    <a href="?page={{ page }}{% if query %}&q={{ query }}{% endif %}">
+                {{ page }}
+            </a>
+        {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">
+        Вперёд →
+        </a>
+    {% endif %}
+</nav>
+{% endif %}
 {% endblock %}

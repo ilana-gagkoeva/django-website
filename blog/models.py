@@ -6,7 +6,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     bio = models.TextField(blank=True)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
-
+    is_completed = models.BooleanField(default=False) 
     telegram_chat_id = models.CharField(
         max_length=50,
         blank=True,

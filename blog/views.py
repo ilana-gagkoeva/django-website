@@ -155,12 +155,15 @@ from .forms import ProfileForm
 @login_required
 def edit_profile(request):
     profile = request.user.profile
+    if profile.is_completed:
+        return redirect('blog:dashboard')
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
             if request.FILES.get('avatar'):
                 print("Имя файла:", request.FILES['avatar'].name)
             form.save()
+            profile.is_completed = True 
             profile.refresh_from_db()
             print("ПУТЬ:", profile.avatar.path)
             return redirect('blog:dashboard')
@@ -335,3 +338,59 @@ def telegram_webhook(request):
                 pass
 
     return HttpResponse("ok")
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import csrf_exempt
+from ckeditor_uploader import views as ckeditor_views
+from ckeditor_uploader.utils import storage, get_thumb_filename
+from ckeditor_uploader.views import get_files_browse_urls, ImageUploadView
+from django.http import JsonResponse
+import os
+
+@csrf_exempt
+@login_required  # Только login_required, без проверки на staff
+def ckeditor_upload_custom(request):
+    """
+    Кастомный view для загрузки файлов в CKEditor.
+    Разрешает доступ всем аутентифицированным пользователям.
+    """
+    return ckeditor_views.upload(request)
+
+
+
+# views.py - исправленная функция login_view с messages
+from .forms import CustomLoginForm  # Добавьте этот импорт
+from django.contrib.auth import authenticate, login
+from django.contrib import messages
+from django.shortcuts import render, redirect
+
+def login_view(request):
+    # Если пользователь уже авторизован, перенаправить на дашборд
+    if request.user.is_authenticated:
+        messages.info(request, 'Вы уже вошли в систему')
+        return redirect('blog:dashboard')
+    
+    if request.method == 'POST':
+        # Используем форму для обработки данных
+        form = CustomLoginForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, f'Добро пожаловать, {user.username}!')
+            return redirect('blog:dashboard')
+        else:
+            # Форма сама добавит ошибки в form.errors
+            # Также можно вывести общее сообщение
+            messages.error(request, 'Неверный логин или пароль. Попробуйте снова.')
+    else:
+        form = CustomLoginForm()
+    
+    return render(request, 'blog/login.html', {'form': form})
+
+from django.contrib.auth import logout as auth_logout
+from django.contrib import messages
+
+def logout_view(request):
+    auth_logout(request)
+    messages.info(request, 'Вы успешно вышли из системы')
+    return redirect('blog:post_list')  # или 'blog:login'
+

@@ -2,7 +2,7 @@
 
 {% block content %}
 <h2>Новый пост</h2>
-
+{% load static %}
 <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{form.media}}
@@ -12,4 +12,5 @@
     <p> {{form.published}}Опубликовать сразу</p>
     <button type="submit">Создать пост</button>
     </form>
+
 {% endblock %}

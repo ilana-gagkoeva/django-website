@@ -8,7 +8,7 @@
 
 <p>Пользователь: {{ user.username }}</p>
 <p>Почта: {{ user.email }}</p>
-<a href="{% url 'password_change' %}">Сменить пароль</a>
+<a href="{% url 'blog:password_change' %}">Сменить пароль</a>
 <a href="{% url 'blog:create_post' %}">Создать новый пост</a>
 <p>О себе: {{user.profile.bio|default:"Не заполнено"}}</p>
 <a href="{% url 'blog:edit_profile' %}">Редактировать профиль</a>

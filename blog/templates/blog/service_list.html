@@ -35,21 +35,59 @@
 
 {% endif %}
 <!-- 1801 -->
+ <section class="catalog"> 
 {% for product in products %}
-    <div>
+    <div class="catalog__item">
         <h3>{{ product.name }}</h3>
-        <p>{{ product.description|truncatewords:20 }}</p>
-        <p><strong>{{ product.price }} ₽</strong></p>
-
+        <p class="catalog__desc">{{ product.description|truncatewords:20 }}</p>
+        <p class="catalog__price" ><strong>{{ product.price }} ₽</strong></p>
+<!-- методология БЭМ -->
         {% if product.image %}
             <img src="{{ product.image.url }}" width="200">
         {% endif %}
-
         <a href="{% url 'blog:service_detail' product.id %}">Подробнее</a>
-    </div>
-{% empty %}
-    <p>Услуги не найдены</p>
+    </div>{% empty %} <p>Услуги не найдены</p>
 {% endfor %}
+ </section>
 
+ <style>
+    
+    
+.container{
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+
+.catalog {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+/* display: flex;
+    flex-direction: column;
+
+
+https://swiperjs.com/
+
+
+SWIPER JS
+
+    */
+.catalog__item {
+    flex: 0 0 33%;
+}
+.catalog__item img {
+    min-width: 200px;
+    height: 300px;
+    object-fit: cover;
+}
+
+
+
+ </style>
 {% endblock %}
 

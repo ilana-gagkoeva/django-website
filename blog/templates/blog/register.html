@@ -2,10 +2,43 @@
 
 {% block content %}
 <h2>Регистрация</h2>
-<form method="post">
+<!-- <form method="post">
     {% csrf_token %}
     {{form.as_p}}
     <button type="submit">Зарегистрироваться</button>
+</form> -->
+
+<form method="post">
+    {% csrf_token %}
+
+    <!-- {{ form.non_field_errors }} -->
+
+    <div>
+        {{ form.username.label_tag }}
+        {{ form.username }}
+        {{ form.username.errors }}
+    </div>
+
+    <div>
+        {{ form.email.label_tag }}
+        {{ form.email }}
+        {{ form.email.errors }}
+    </div>
+
+    <div>
+        {{ form.password1.label_tag }}
+        {{ form.password1 }}
+        {{ form.password1.errors }}
+    </div>
+
+    <div>
+        {{ form.password2.label_tag }}
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+    </div>
+
+    <button type="submit">Зарегистрироваться</button>
 </form>
-<p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+
+<p>Уже есть аккаунт? <a href="{% url 'blog:login' %}">Войти</a></p>
 {% endblock %}

@@ -11,8 +11,8 @@
 {% block content %}
 
 <h1>Все посты блога</h1>
-<form method="get">
-    <input type="text" placeholder="Поиск по постам..." name="q" value="{{request.GET.q}}">
+<form method="get" class="form-search">
+    <input class="search" type="text" placeholder="Поиск по постам..." name="q" value="{{request.GET.q}}">
     <button type="submit">Искать</button>
     <a href="{% url 'blog:post_list' %}">Сбросить</a>
 </form>

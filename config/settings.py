@@ -42,20 +42,36 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'blog',
+  # CKEditor
     'ckeditor',
-    'ckeditor_uploader',
+    'ckeditor_uploader',  # ← ВАЖНО: это отдельное приложение
 ]
-CKEDITOR_UPLOAD_PATH= 'uploads/'
+
+# Настройки CKEditor
+# Настройки CKEditor
+
+# pip install pillow django-ckeditor
 MEDIA_URL='/media/'
 MEDIA_ROOT=BASE_DIR/'media'
+CKEDITOR_UPLOAD_PATH = "uploads/"
+CKEDITOR_RESTRICT_BY_USER = False
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'full',
+        'extraPlugins': 'uploadimage,image2',
+        'filebrowserUploadUrl': '/ckeditor/upload/',
+        'filebrowserBrowseUrl': '/ckeditor/browse/',
+    }
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
+    
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -78,6 +94,9 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'blog:dashboard'
+LOGOUT_REDIRECT_URL = 'login'
 
 
 # Database
@@ -126,7 +145,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
-<<<<<<< HEAD
+
 TELEGRAM_BOT_TOKEN = '7946153015:AAEJDIQbebbmttfX1jcU2wExHJ-pdUWU7VM'
 TELEGRAM_CHAT_ID = 8558634705
 
@@ -144,7 +163,19 @@ CKEDITOR_CONFIGS = {
         'contentsCss': ['/static/blog/css/style.css'],  # Кастомные стили
     }
 }
-=======
+
 TELEGRAM_BOT_TOKEN = ''
 TELEGRAM_CHAT_ID = 8558634705
->>>>>>> 10de143efb88def9a2531d3655f46f4ab2b3ead2
+
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # для collectstatic
+
+# Если хотите добавить глобальную папку static (не обязательно)
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',  # раскомментируйте, если создадите эту папку
+]

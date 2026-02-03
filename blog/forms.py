@@ -37,7 +37,6 @@ class PostCreateForm(forms.ModelForm):
 
 
 
-
 from .models import CartItem
 class CartItemForm(forms.ModelForm):
     class Meta:
@@ -51,3 +50,14 @@ class CartItemForm(forms.ModelForm):
         }
 # <input type="datetime-local">
 # <textarea rows="3">
+
+
+from django.contrib.auth.forms import AuthenticationForm
+
+class CustomLoginForm(AuthenticationForm):
+    username = forms.CharField(
+        widget=forms.TextInput(attrs={'placeholder': 'Имя пользователя'})
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'Пароль'})
+    )

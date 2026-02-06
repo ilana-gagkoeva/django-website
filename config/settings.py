@@ -167,6 +167,7 @@ CKEDITOR_CONFIGS = {
 TELEGRAM_BOT_TOKEN = ''
 TELEGRAM_CHAT_ID = 8558634705
 
+
 import os
 from pathlib import Path
 

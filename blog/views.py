@@ -269,15 +269,6 @@ def service_detail(request, product_id):
         'form': form
     })
 
-
-
-
-
-
-
-
-
-
 # 1801
 @login_required
 def cart(request):

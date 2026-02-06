@@ -6,7 +6,7 @@
     {% csrf_token %}
 
     <!-- {{ form.non_field_errors }} -->
-
+    
     <div>
         {{ form.username.label_tag }}
         {{ form.username }}
@@ -20,7 +20,7 @@
     </div>
 
     <button type="submit">Войти</button>
-
+    {{ form.non_field_errors }}
 
 </form>
 

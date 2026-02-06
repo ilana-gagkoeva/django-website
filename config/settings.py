@@ -73,6 +73,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -179,4 +180,19 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'  # для collectstatic
 # Если хотите добавить глобальную папку static (не обязательно)
 STATICFILES_DIRS = [
     BASE_DIR / 'static',  # раскомментируйте, если создадите эту папку
+]
+
+# для ошибок на русском
+# Язык сайта
+LANGUAGE_CODE = 'ru-ru'
+
+# Временная зона
+TIME_ZONE = 'Europe/Moscow'
+
+# Использовать интернационализацию
+USE_I18N = True
+USE_L10N = True
+USE_TZ = True
+LOCALE_PATHS = [
+    os.path.join(BASE_DIR, 'locale'),
 ]

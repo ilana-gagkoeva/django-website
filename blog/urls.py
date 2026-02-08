@@ -19,10 +19,18 @@ path('post/<slug:slug>/', views.post_detail, name='post_detail'),
 #для обработки лайков через AJAX
 path('post/<slug:slug>/like/', views.like_post, name='like_post'),
 #стандартные настройки для страницы входа, выхода и смены пароля
+
 # path('accounts', include('django.contrib.auth.urls')),
-path('login/', login_view, name='login'),
-   path('logout/', views.logout_view, name='logout'),
-#django.contrib.auth.urls - набор стандартный путей от модуля django
+
+# 0602 - 2 шаг
+path('login/', views.login_view, name='login'),
+
+
+
+path('logout/', views.logout_view, name='logout'),
+
+
+
 path('register/', views.register, name='register'),
 path('comment/<int:pk>/delete/', views.delete_comment, name="delete_comment"),
 path('comment/<int:pk>/like/', views.like_comment, name="like_comment"),

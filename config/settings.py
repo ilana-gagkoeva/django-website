@@ -71,8 +71,9 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+
     'django.middleware.locale.LocaleMiddleware',
 ]
 
@@ -181,7 +182,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'  # для collectstatic
 STATICFILES_DIRS = [
     BASE_DIR / 'static',  # раскомментируйте, если создадите эту папку
 ]
-
+# 0602 - последний шаг
 # для ошибок на русском
 # Язык сайта
 LANGUAGE_CODE = 'ru-ru'

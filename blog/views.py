@@ -120,8 +120,8 @@ def register(request): #создаем метод для формы регист
     #показываем страницу регистрации с пустой формой или с ошибками
     return render(request, 'blog/register.html', {'form': form})
 # Функция для вывода сообщения после отправки формы и проверки данных
-
-
+# TODO: забыли пароль
+# TODO: телефон необязательным
 
 
 @login_required
@@ -347,21 +347,14 @@ def ckeditor_upload_custom(request):
     return ckeditor_views.upload(request)
 
 
-
-# views.py - исправленная функция login_view с messages
-from .forms import CustomLoginForm  # Добавьте этот импорт
-from django.contrib.auth import authenticate, login
-from django.contrib import messages
-from django.shortcuts import render, redirect
-
+# 0602 - 1 шаг
+from .forms import CustomLoginForm  
 def login_view(request):
     # Если пользователь уже авторизован, перенаправить на дашборд
     if request.user.is_authenticated:
         messages.info(request, 'Вы уже вошли в систему')
         return redirect('blog:dashboard')
-    
     if request.method == 'POST':
-        # Используем форму для обработки данных
         form = CustomLoginForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
@@ -369,16 +362,15 @@ def login_view(request):
             messages.success(request, f'Добро пожаловать, {user.username}!')
             return redirect('blog:dashboard')
         else:
-            # Форма сама добавит ошибки в form.errors
-            # Также можно вывести общее сообщение
             messages.error(request, 'Неверный логин или пароль. Попробуйте снова.')
     else:
         form = CustomLoginForm()
-    
     return render(request, 'blog/login.html', {'form': form})
 
+
+
+
 from django.contrib.auth import logout as auth_logout
-from django.contrib import messages
 
 def logout_view(request):
     auth_logout(request)

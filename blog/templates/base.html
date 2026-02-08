@@ -8,11 +8,15 @@
     <!-- 2 шаг -->
      <!-- relationship -->
 <link rel="stylesheet" href="{% static 'blog/css/style.css' %}">
+
 {% block seo %}
 <meta name="description" content="Блог о разработке, Django и веб-программировании">
 <meta name="keywords" content="django, блог, программирование, python, владикавказ">
 {% endblock %}
      <title>Мой блог</title>
+
+{% block extra_css %}{% endblock %}
+
 </head>
 <body>
     <header>
@@ -78,16 +82,25 @@
 
     </main>
 
+
+
+
  
-</body>
 
 
-    {% if messages %}
+
+
+
+{% if messages %}
   {% for message in messages %}
-    <div class="alert alert-{{ message.tags }}">
+    <div>
       {{ message }}
     </div>
   {% endfor %}
 {% endif %}
 
+
+{% block extra_js %}{% endblock %}
+
+</body>
 </html>

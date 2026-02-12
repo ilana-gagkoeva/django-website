@@ -7,6 +7,7 @@ from django.contrib.auth.views import LogoutView
 from blog.views import ckeditor_upload_custom 
 from ckeditor_uploader import views as ckeditor_views
 app_name = 'blog'
+from django.urls import reverse_lazy
 #app_name=blog , 
 # чтобы в HTML ссылаться на пути как blog:post_list
 urlpatterns = [
@@ -64,8 +65,44 @@ path('order/create/', views.create_order, name='create_order'),
 # новое
 path('ckeditor/browse/', ckeditor_views.browse, name='ckeditor_browse'),
 path('ckeditor/upload/', ckeditor_upload_custom, name='ckeditor_upload'),
+# 0802 - 1 шаг
+   # URL для сброса пароля
+    path(
+        'password_reset/',
+        auth_views.PasswordResetView.as_view(
+            template_name='blog/password_reset.html',
+            email_template_name='blog/password_reset_email.html',
+            subject_template_name='blog/password_reset_subject.txt',
+            success_url=reverse_lazy('blog:password_reset_done')  
+        ),
+        name='password_reset'
+    ),
+    path(
+        'password_reset/done/',
+        auth_views.PasswordResetDoneView.as_view(
+            template_name='blog/password_reset_done.html'
+        ),
+        name='password_reset_done'
+    ),
+    path(
+        'reset/<uidb64>/<token>/',
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name='blog/password_reset_confirm.html',
+            success_url='/reset/done/'
+        ),
+        name='password_reset_confirm'
+    ),
+    path(
+        'reset/done/',
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name='blog/password_reset_complete.html'
+        ),
+        name='password_reset_complete'
+    ),
 ]
 from django.conf import settings
 from django.conf.urls.static import static
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+

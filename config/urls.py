@@ -27,7 +27,7 @@ urlpatterns = [
     #путь ко всем маршрутам приложения blog, (примечание: после этого в папке blog создается файл urls.py
     path('', include('blog.urls', namespace='blog')),
     #namescape=blog , чтобы ссылаться на пути как blog:post_list 
-
+    path('ckeditor/', include('ckeditor_uploader.urls')),
 ]
 
 

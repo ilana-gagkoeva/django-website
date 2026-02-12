@@ -61,3 +61,13 @@ class CustomLoginForm(AuthenticationForm):
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={'placeholder': 'Пароль'})
     )
+# 0802-2
+from .models import Slide
+
+class SlideForm(forms.ModelForm):
+    class Meta:
+        model = Slide
+        fields = '__all__'
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }

@@ -24,6 +24,8 @@ from django.utils.text import slugify  # Добавь этот импорт в �
 import transliterate  # Нужно установить библиотеку
 # pip install transliterate
 # к услугам добавить пагинация
+
+from .models import Slide
 def post_list(request):
     posts = Post.objects.filter(published=True)
     #получаем из базы все посты, которые опубликованы
@@ -42,10 +44,14 @@ def post_list(request):
     paginator = Paginator(posts, 2)  # ← 2 поста на страницу
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+
+    slides = Slide.objects.filter(is_active=True).order_by('order')
+
     return render(request, 'blog/post_list.html', {
-        'posts': page_obj,   # ← ВАЖНО
+        'posts': page_obj,
         'query': query,
         'page_obj': page_obj,
+        'slides': slides,
     })
 # Create your views here.
 def post_detail(request, slug):
@@ -174,8 +180,12 @@ def edit_profile(request):
 @login_required
 def dashboard(request):
     return render(request, 'blog/dashboard.html')
+# 0802
 
 from .forms import PostCreateForm
+
+from django.contrib.admin.views.decorators import staff_member_required
+@staff_member_required
 @login_required
 def create_post(request):
     # 1801
@@ -227,6 +237,7 @@ def service_list(request):
            Q(description__icontains=search)
        ) 
     categories = Product.CATEGORY_CHOICES
+
     return render(request, 'blog/service_list.html', {
         'products':products,
         'categories': categories,

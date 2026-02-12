@@ -13,6 +13,10 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 from pathlib import Path
 import os
+
+from dotenv import load_dotenv
+load_dotenv()
+# pip install dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -96,9 +100,9 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
-LOGIN_URL = 'login'
+LOGIN_URL = 'blog:login'
 LOGIN_REDIRECT_URL = 'blog:dashboard'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = 'blog:login'
 
 
 # Database
@@ -197,3 +201,21 @@ USE_TZ = True
 LOCALE_PATHS = [
     os.path.join(BASE_DIR, 'locale'),
 ]
+
+# В settings.py добавьте или измените следующие настройки:
+
+# settings.py - настройки email
+
+# Берем данные из .env файла
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+# Всегда используем SMTP для Яндекс
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.yandex.ru'
+EMAIL_PORT = 587  # или 465
+EMAIL_USE_TLS = True  # для порта 587
+# EMAIL_USE_SSL = True  # для порта 465 (используйте ТОЛЬКО один из них!)
+EMAIL_TIMEOUT = 30
+# От кого будут приходить письма
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+SERVER_EMAIL = EMAIL_HOST_USER  # для системных сообщений

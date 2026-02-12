@@ -24,3 +24,27 @@ from .models import Product, CartItem, Order
 admin.site.register(Product)
 admin.site.register(CartItem)
 admin.site.register(Order)
+from django.contrib import admin
+
+
+
+
+
+from .models import Slide
+@admin.register(Slide)
+class SlideAdmin(admin.ModelAdmin):
+    list_display = ('title','show_title', 'is_active', 'order', 'created_at')
+    list_filter = ('is_active', 'created_at')
+    list_editable = ('is_active', 'order','show_title')
+    search_fields = ('title', 'description')
+    fieldsets = (
+        (None, {
+            'fields': ('title', 'show_title', 'description', 'image' )
+        }),
+        ('Настройки', {
+            'fields': ('link', 'is_active', 'order')
+        }),
+    )
+
+# python manage.py makemigrations
+# python manage.py migrate

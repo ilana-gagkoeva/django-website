@@ -26,7 +26,14 @@ class Post(models.Model):
     created = models.DateTimeField(default=timezone.now)
     published = models.BooleanField(default=True)
     image = models.ImageField(upload_to='posts/', blank=True, null=True)
-
+    excerpt = models.CharField('Краткое описание', max_length=300, blank=True)
+    def save(self, *args, **kwargs):
+        if not self.excerpt and self.body:
+            # Удаляем HTML-теги и берем первые 300 символов
+            import re
+            clean_body = re.sub(r'<[^>]+>', '', self.body)
+            self.excerpt = clean_body[:300] + '...' if len(clean_body) > 300 else clean_body
+        super().save(*args, **kwargs)
     class Meta:
         ordering = ['-created']
 
@@ -123,3 +130,26 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Заказ услуг номер {self.id}"
+    
+
+
+
+    
+from django.utils.translation import gettext_lazy as _
+class Slide(models.Model):
+    title = models.CharField(_('Заголовок'), max_length=200)
+    description = models.TextField(_('Описание'), max_length=500, blank=True)
+    image = models.ImageField(_('Изображение'), upload_to='slides/')
+    link = models.URLField(_('Ссылка'), blank=True, help_text=_('Ссылка при клике на слайд'))
+    is_active = models.BooleanField(_('Активный'), default=True)
+    show_title = models.BooleanField(_('Показывать заголовок'), default=True)
+    order = models.PositiveIntegerField(_('Порядок'), default=0)
+    created_at = models.DateTimeField(_('Дата создания'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('Дата обновления'), auto_now=True)
+    class Meta:
+        verbose_name = _('Слайд')
+        verbose_name_plural = _('Слайды')
+        ordering = ['order', '-created_at']
+
+    def __str__(self):
+        return self.title

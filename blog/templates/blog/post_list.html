@@ -101,41 +101,39 @@
 <!-- open graph -->
 {% endblock %}
 {% block content %}
+
+
+
+{% if slides %}
 <div class="swiper banner">
     <div class="swiper-wrapper">
+        {% for slide in slides %}
         <div class="swiper-slide">
-            <img src="/media/posts/b67e86391ce17a4502fffe5bd1fe164a.jpg" alt="Программирование">
-            <div class="slide-content">
-                <h3>Лучшие практики Django</h3>
-                <p>Советы и рекомендации по разработке на Django</p>
-            </div>
+            {% if slide.link %}
+            <a href="{{ slide.link }}">
+            {% endif %}
+                <img src="{{ slide.image.url }}" alt="{{ slide.title }}">
+                <div class="slide-content">
+                    {% if slide.show_title %}
+                    <h3>{{ slide.title }}</h3>
+                    {% endif %}
+                    
+                    {% if slide.description %}
+                    <p>{{ slide.description }}</p>
+                    {% endif %}
+                </div>
+            {% if slide.link %}
+            </a>
+            {% endif %}
         </div>
-        <div class="swiper-slide">
-            <img src="/media/posts/ce7c58bf26f40baeba8ccb07536b5f49.jpg" alt="Python код">
-            <div class="slide-content">
-                <h3>Python для веб-разработки</h3>
-                <p>Изучаем возможности Python в создании веб-приложений</p>
-            </div>
-        </div>
-        <div class="swiper-slide">
-            <img src="/media/posts/f963809468fffd0379075995e3b782d6.jpg" alt="Веб-разработка">
-            <div class="slide-content">
-                <h3>Современная веб-разработка</h3>
-                <p>Тренды и технологии 2024 года</p>
-            </div>
-        </div>
-        <div class="swiper-slide">
-            <img src="/media/posts/6e1dbe61486fd6e3f4dfd94be625241f.jpg" alt="Блоггинг">
-            <div class="slide-content">
-                <h3>Создание технического блога</h3>
-                <p>Как вести успешный блог о программировании</p>
-            </div>
-        </div>
+        {% endfor %}
     </div>
     <div class="swiper-button-next"></div>
     <div class="swiper-button-prev"></div>
     <div class="swiper-pagination"></div>
 </div>
+
+{% endif %}
 <h1>Все посты блога</h1>
 <form method="get" class="form-search">
     <input class="search" type="text" placeholder="Поиск по постам..." name="q" value="{{request.GET.q}}">
@@ -158,8 +156,8 @@
             было
             <p>{{ post.body|truncatewords:30 }}</p> -->
             <!-- надо -->
-  {{ post.body|safe|truncatewords:30 }}
- 
+  <!-- {{ post.body|safe|truncatewords:30 }} -->
+ {{ post.excerpt }}
     <a href="{% url 'blog:post_detail' post.slug %}">Читать далее</a>
         </div>
     {% endfor %}

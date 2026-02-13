@@ -51,10 +51,10 @@ path('password_change/',
          name='password_change_done'),
 
     #  новое, путь к каталогу услуг
-    path('services/', views.service_list, name='service_list'),
+    path('catalog/', views.service_list, name='service_list'),
 
 # новое, путь к конкретной услуге по ее АЙДИ (индивидуальному номеру из базы)
-path('services/<int:product_id>/', views.service_detail, name='service_detail'),
+path('catalog/<int:product_id>/', views.service_detail, name='service_detail'),
 
 
 
@@ -99,6 +99,7 @@ path('ckeditor/upload/', ckeditor_upload_custom, name='ckeditor_upload'),
         ),
         name='password_reset_complete'
     ),
+
 ]
 from django.conf import settings
 from django.conf.urls.static import static

@@ -78,11 +78,57 @@ class Product(models.Model):
         ('design', 'Дизайн'),
         ('education', 'Обучение'),
         ('other', 'Другое')
+    # добавить возможность выбирать категории в админке
     ]
     category = models.CharField(choices=CATEGORY_CHOICES, default='other', max_length=20)
+    # 1302
+    PRODUCT_TYPE_CHOICES = [
+        ('service', 'Услуга'),
+        ('physical', 'Товар'),
+    ]
 
+    product_type = models.CharField(
+        choices=PRODUCT_TYPE_CHOICES,
+        default='physical',
+        max_length=20,
+        verbose_name='Тип')
+    sku = models.CharField(
+        max_length=50, 
+        blank=True, 
+        null=True, 
+        verbose_name='Артикул'
+    )
+    stock = models.PositiveIntegerField(
+        default=0, 
+        verbose_name='Остаток на складе'
+    ) 
+    requires_shipping = models.BooleanField(
+        default=False, 
+        verbose_name='Требуется доставка'
+    )
+    is_available = models.BooleanField(default=True, verbose_name='Доступен')
     def __str__(self):
         return self.name
+    def get_product_type_display_with_icon(self):
+        if self.product_type == 'service':
+            return 'Услуга'
+        else:
+            return 'Товар'
+    
+    @property
+    def is_service(self):
+        return self.product_type == 'service'
+    
+    @property
+    def is_physical(self):
+        return self.product_type == 'physical'
+    
+    @property
+    def is_in_stock(self):
+        """Проверка наличия на складе для товаров"""
+        if self.is_physical:
+            return self.stock > 0
+        return True  # Услуги всегда доступны если is_available=True
 from django.core.validators import MinValueValidator
 # класс для записи на услугу
 class CartItem(models.Model):
@@ -92,7 +138,7 @@ class CartItem(models.Model):
     # связываем заказ с конкретной услугой
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     # указываем дату и время записи на услугу
-    booking_date = models.DateTimeField(verbose_name="Дата и время записи", help_text="Когда клиент хочет получить услугу")
+    booking_date = models.DateTimeField(verbose_name="Дата и время записи", help_text="Когда клиент хочет получить услугу",blank=True,  null=True  )
     notes = models.TextField(blank=True, null=True, verbose_name="Примечание", help_text="Дополнительные пожелания клиента")
     # количество повторений,если услуга периодическая, например тренировка 2 раза в неделю
     quantity = models.PositiveIntegerField(verbose_name="Количество", default=1, validators=[MinValueValidator(1)])

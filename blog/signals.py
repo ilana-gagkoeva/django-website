@@ -7,7 +7,7 @@
 
 
 
-
+from django.conf import settings
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
@@ -28,9 +28,7 @@ def notify_new_order(sender, instance, action, **kwargs):
     # нас интересует момент, когда услуги УЖЕ добавлены
     if action != "post_add":
         return
-
     items = instance.booking.all()
-
     message = (
         f"🛒 <b>Новый заказ №{instance.id}</b>\n\n"
         f"👤 Клиент: {instance.user.username}\n"
@@ -41,11 +39,17 @@ def notify_new_order(sender, instance, action, **kwargs):
     for item in items:
         message += (
             f"▫️ {item.product.name}\n"
-            f"📅 {item.booking_date.strftime('%d.%m.%Y %H:%M')}\n"
             f"🔢 Кол-во: {item.quantity}\n"
             f"💬 {item.notes or '—'}\n\n"
         )
-
+        if item.product.is_service:
+                    # Для услуг показываем дату, если она есть
+            if item.booking_date:
+                    message += f"{item.booking_date.strftime('%d.%m.%Y %H:%M')}\n"
+        else:
+                    # Для товаров показываем артикул
+            if item.product.sku:
+                message += f"  Артикул: {item.product.sku}\n"
     send_telegram_message(message)
 
 from .models import Comment

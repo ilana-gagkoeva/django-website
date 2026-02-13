@@ -20,10 +20,10 @@ class ProfileAdmin(admin.ModelAdmin):
 
 admin.site.register(Like)
 # 1801
-from .models import Product, CartItem, Order
-admin.site.register(Product)
+from .models import CartItem, Order
 admin.site.register(CartItem)
 admin.site.register(Order)
+
 from django.contrib import admin
 
 
@@ -48,3 +48,36 @@ class SlideAdmin(admin.ModelAdmin):
 
 # python manage.py makemigrations
 # python manage.py migrate
+
+from .models import Product
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = [
+        'name', 'product_type', 'category', 'price', 
+        'is_available', 'stock_display'
+    ]
+    list_filter = ['product_type', 'category', 'is_available']
+    search_fields = ['name', 'sku', 'description']
+    list_editable = ['price', 'is_available']
+    def stock_display(self, obj):
+        if obj.is_physical:
+            return f"{obj.stock} шт."
+        return "—"
+    stock_display.short_description = "Остаток"
+    # краткое описание
+    fieldsets = (
+        ('Основная информация', {
+            'fields': ('name', 'description', 'price', 'image',
+                        'is_available')
+        }),
+        ('Тип и категория', {
+            'fields': ('product_type', 'category')
+        }),
+        ('Для товаров', {
+            'fields': ('sku', 'stock'),
+            # поле можно свернуть
+            'classes': ('collapse',),
+            'description': 'Заполните только для физических товаров'
+        }),
+    )

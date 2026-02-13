@@ -266,15 +266,22 @@ from .forms import CartItemForm
 def service_detail(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     if request.method == 'POST':
-        form = CartItemForm(request.POST)
+        form = CartItemForm(request.POST, product=product)
         if form.is_valid():
             cart_item = form.save(commit=False)
             cart_item.user = request.user
             cart_item.product = product
+
+            if product.is_physical:
+                cart_item.booking_date = None
             cart_item.save()
+            if product.is_service:
+                messages.success(request, 'Услуга добавлена в корзину!')
+            else:
+                messages.success(request, 'Товар добавлен в корзину!')
             return redirect('blog:cart')
     else:
-        form = CartItemForm()
+        form = CartItemForm(product=product)
     return render(request, 'blog/service_detail.html', {
         'product': product,
         'form': form
@@ -301,6 +308,12 @@ def create_order(request):
         return redirect('blog:cart')
 
     total_amount = sum(item.total_price() for item in cart_items)
+    for item  in cart_items:
+        if item.product.is_physical:
+            product = item.product
+            product.stock -= item.quantity
+            product.save()
+              #  дописать условие
 
     order = Order.objects.create(
         user=request.user,

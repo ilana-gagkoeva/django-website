@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1>Каталог услуг</h1>
+<h1>Каталог</h1>
 <form method="get" action="{% url 'blog:service_list' %}">
     <input type="text" 
     name="search" 
-    placeholder="Введите название услуги..."
+    placeholder="Введите название..."
     value="{{request.GET.search|default:''}}">
     <select name="category">
         <option value="">Все категории</option>
@@ -25,33 +25,96 @@
     <a href="{% url 'blog:service_list' %}">Сбросить</a>
 </form>
 {% if request.GET.category %}
-    <p>Услуги из категории: {{request.GET.category}}</p>
+    <p>Выбранная категория: {{request.GET.category}}</p>
 {% endif %}
 
 {% if request.GET.search %}
-    <p>Показаны услуги по запросу: {{request.GET.search}}
-        Найдено {{ products|length }} услуг
+    <p>Показаны результаты по запросу: {{request.GET.search}}
+        Найдено {{ products|length }} 
     </p>
 
 {% endif %}
 <!-- 1801 -->
  <section class="catalog"> 
 {% for product in products %}
-    <div class="catalog__item">
-        <h3>{{ product.name }}</h3>
-        <p class="catalog__desc">{{ product.description|truncatewords:20 }}</p>
-        <p class="catalog__price" ><strong>{{ product.price }} ₽</strong></p>
-<!-- методология БЭМ -->
-        {% if product.image %}
-            <img src="{{ product.image.url }}" width="200">
+   <!-- 1302 -->
+{% if product.is_physical %}
+{% if product.stock > 0 %}
+<div class="catalog__item">
+    Товар
+    <h3>{{ product.name }}</h3>
+    <p class="catalog__desc">{{ product.description|truncatewords:20 }}</p>
+  
+        {% if product.sku %}
+            <p class="product-sku">Артикул: {{ product.sku }}</p>
         {% endif %}
-        <a href="{% url 'blog:service_detail' product.id %}">Подробнее</a>
-    </div>{% empty %} <p>Услуги не найдены</p>
+        {% if product.stock > 0 %}
+            <p class="product-stock in-stock">В наличии: {{ product.stock }} шт.</p>
+    {% endif %}
+    
+    <p class="catalog__price"><strong>{{ product.price }} ₽</strong></p>
+    
+    {% if product.image %}
+        <img src="{{ product.image.url }}" width="200">
+    {% endif %}
+    
+    <a href="{% url 'blog:service_detail' product.id %}" class="btn btn-primary">
+            Подробнее
+    </a>
+</div>
+{% endif %}
+{% else %}
+<div class="catalog__item">
+    Услуга
+    <h3>{{ product.name }}</h3>
+    <p class="catalog__desc">{{ product.description|truncatewords:20 }}</p>
+    <p class="catalog__price"><strong>{{ product.price }} ₽</strong></p>
+    {% if product.image %}
+        <img src="{{ product.image.url }}" width="200">
+    {% endif %}
+    <a href="{% url 'blog:service_detail' product.id %}" class="btn btn-primary">
+            Подробнее
+    </a>
+</div>
+{% endif %}
+
+
 {% endfor %}
  </section>
 
  <style>
-    
+.product-type-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.type-service {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+}
+
+.type-physical {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+.in-stock {
+    color: #2e7d32;
+}
+
+.out-of-stock {
+    color: #c62828;
+}
+
+.product-duration, .product-participants, .product-sku {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 5px 0;
+}
     
 .container{
     max-width: 1240px;
@@ -81,7 +144,8 @@ SWIPER JS
     flex: 0 0 33%;
 }
 .catalog__item img {
-    min-width: 200px;
+    /* 1302 */
+    width: 100%;
     height: 300px;
     object-fit: cover;
 }

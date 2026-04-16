@@ -225,8 +225,9 @@ def create_post(request):
     return render(request, 'blog/create_post.html', {'form':form})
 
 from .models import Order, CartItem, Product
-def service_list(request):
+def service_list(request, product_id):
     products = Product.objects.all()
+    
     category = request.GET.get('category', '')
     if category:
         products = products.filter(category=category)
@@ -237,7 +238,7 @@ def service_list(request):
            Q(description__icontains=search)
        ) 
     categories = Product.CATEGORY_CHOICES
-
+    
     return render(request, 'blog/service_list.html', {
         'products':products,
         'categories': categories,
@@ -251,15 +252,6 @@ def service_list(request):
 #         'product': product
 #     })
 # 1801
-
-
-
-
-
-
-
-
-
 
 from .forms import CartItemForm
 @login_required

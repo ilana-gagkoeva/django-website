@@ -28,7 +28,7 @@ LOGOUT_REDIRECT_URL = "/"
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-3_7j=2zxo2b-s08dtw8g!in4kff_4ctqbnu+(zxvqdpvrh6j%j'
+SECRET_KEY = ''
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -152,8 +152,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 STATIC_URL = 'static/'
 
-TELEGRAM_BOT_TOKEN = '7946153015:AAEJDIQbebbmttfX1jcU2wExHJ-pdUWU7VM'
-TELEGRAM_CHAT_ID = 8558634705
+TELEGRAM_BOT_TOKEN = ''
+TELEGRAM_CHAT_ID = 1
 
 CKEDITOR_CONFIGS = {
     'default': {
